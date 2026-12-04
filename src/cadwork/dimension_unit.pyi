@@ -1,6 +1,5 @@
 from enum import IntEnum, unique
 
-
 @unique
 class dimension_unit(IntEnum):
     """dimension unit
@@ -9,6 +8,7 @@ class dimension_unit(IntEnum):
         >>> cadwork.dimension_unit.invalid
         invalid
     """
+
     invalid = -1
     """Not a unit: returned for an invalid or non-dimension id, rejected by setters."""
     millimeter = 0

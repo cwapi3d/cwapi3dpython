@@ -1,6 +1,5 @@
 from enum import IntEnum, unique
 
-
 @unique
 class dimension_end_symbol(IntEnum):
     """dimension end symbol
@@ -9,6 +8,7 @@ class dimension_end_symbol(IntEnum):
         >>> cadwork.dimension_end_symbol.invalid
         invalid
     """
+
     invalid = -1
     """Not an end symbol: returned for an invalid or non-dimension id, rejected by setters."""
     none = 0

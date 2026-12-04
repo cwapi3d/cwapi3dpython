@@ -177,9 +177,9 @@ __all__ = [
     'vertex_list',
     'window_geometry',
     # Enumerations
-    "dimension_end_symbol",
-    "dimension_line_type",
-    "dimension_unit",
+    'dimension_end_symbol',
+    'dimension_line_type',
+    'dimension_unit',
     'background_type',
     'spline_surface_order',
     'wall_section_type',

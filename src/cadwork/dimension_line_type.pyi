@@ -1,6 +1,5 @@
 from enum import IntEnum, unique
 
-
 @unique
 class dimension_line_type(IntEnum):
     """dimension line type
@@ -9,6 +8,7 @@ class dimension_line_type(IntEnum):
         >>> cadwork.dimension_line_type.invalid
         invalid
     """
+
     invalid = -1
     """Not a line type: returned for an invalid or non-dimension id, rejected by setters."""
     none = 0
