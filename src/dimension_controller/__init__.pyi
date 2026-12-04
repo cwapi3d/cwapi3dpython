@@ -10,6 +10,10 @@ are produced as part of 2D output.
 from cadwork.point_3d import point_3d
 from cadwork.dimension_base_format import dimension_base_format
 from cadwork.api_types import *
+from cadwork.dimension_end_symbol import dimension_end_symbol
+from cadwork.dimension_line_type import dimension_line_type
+from cadwork.dimension_unit import dimension_unit
+from cadwork.rgb_color import rgb_color
 
 def create_dimension(
     xl: point_3d, plane_normal: point_3d, distance: point_3d, dimension_points: list[point_3d]
@@ -145,14 +149,16 @@ def set_precision(element_id_list: list[ElementId], precision: UnsignedInt) -> N
 def set_text_size(element_id_list: list[ElementId], text_size: float) -> None:
     """Set the text size of dimension elements.
 
-    The value is stored in the display settings of each dimension. IDs that are invalid or not
-    dimension elements are skipped; an empty list does nothing. The display is refreshed once at the
-    end if automatic refresh is enabled. New dimensions start with the default text size.
+    The value is stored in the display settings of each dimension. A value that is not greater than
+    0 (or NaN) is rejected: no element is changed and no exception is raised. IDs that are invalid
+    or not dimension elements are skipped; an empty list does nothing. The display is refreshed once
+    at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_text_size()`.
 
     Parameters:
         element_id_list: List of dimension element IDs, e.g. returned by
             `dimension_controller.create_dimension()`.
-        text_size: Text size value, as in the dimension settings of cadwork 3D.
+        text_size: Text size in mm; must be greater than 0.
 
     Examples:
         >>> import cadwork
@@ -651,4 +657,660 @@ def get_dimension_base_format(element_id: ElementId) -> dimension_base_format:
     Returns:
         A dimension_base_format value (distance_only, sum_only, distance_and_sum, sum_moved);
         dimension_base_format.none if element_id is invalid or not a dimension.
+    """
+
+def get_precision(element_id: ElementId) -> UnsignedInt:
+    """Get the number of decimal places shown in the texts of a dimension element.
+
+    Read-only counterpart of `dimension_controller.set_precision()`. Returns 0 for invalid IDs and
+    non-dimension elements, which is indistinguishable from a dimension that shows whole numbers.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000.5, 0., 0.)],
+        ... )
+        >>> dc.set_precision([dim_id], 1)
+        >>> print(dc.get_precision(dim_id))
+
+    Returns:
+        Number of decimal places; 0 if element_id is invalid or not a dimension.
+    """
+
+def get_text_size(element_id: ElementId) -> float:
+    """Get the text size of a dimension element.
+
+    Read-only counterpart of `dimension_controller.set_text_size()`. Returns 0.0 for invalid IDs and
+    non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_text_size([dim_id], 100.)
+        >>> print(dc.get_text_size(dim_id))
+
+    Returns:
+        Text size, in mm; 0.0 if element_id is invalid or not a dimension.
+    """
+
+def get_line_thickness(element_id: ElementId) -> float:
+    """Get the line thickness of a dimension element.
+
+    Read-only counterpart of `dimension_controller.set_line_thickness()`. Returns 0.0 for invalid
+    IDs and non-dimension elements, which is indistinguishable from a real thickness of 0.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_line_thickness([dim_id], 2.)
+        >>> print(dc.get_line_thickness(dim_id))
+
+    Returns:
+        Line thickness; 0.0 if element_id is invalid or not a dimension.
+    """
+
+def get_text_color(element_id: ElementId) -> rgb_color:
+    """Get the text color of a dimension element as an RGB value.
+
+    Returns the color stored by `dimension_controller.set_text_color()` or the default color of a
+    new dimension, as red, green and blue channels. This is the actual RGB value, not a cadwork
+    color number. Returns black (0, 0, 0) for invalid IDs and non-dimension elements, which is
+    indistinguishable from a real black text color.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_text_color([dim_id], 3)
+        >>> color = dc.get_text_color(dim_id)
+        >>> print(color.r, color.g, color.b)
+
+    Returns:
+        rgb_color with channels r, g and b in the range 0-255; (0, 0, 0) if element_id is invalid or
+        not a dimension.
+    """
+
+def get_line_color(element_id: ElementId) -> rgb_color:
+    """Get the line color of a dimension element as an RGB value.
+
+    Returns the color stored by `dimension_controller.set_line_color()` or the default color of a
+    new dimension, as red, green and blue channels. This is the actual RGB value, not a cadwork
+    color number. Returns black (0, 0, 0) for invalid IDs and non-dimension elements, which is
+    indistinguishable from a real black line color.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_line_color([dim_id], 5)
+        >>> color = dc.get_line_color(dim_id)
+        >>> print(color.r, color.g, color.b)
+
+    Returns:
+        rgb_color with channels r, g and b in the range 0-255; (0, 0, 0) if element_id is invalid or
+        not a dimension.
+    """
+
+def is_distance_and_texts_shifted(element_id: ElementId) -> bool:
+    """Check whether the distance and texts of a dimension element are marked as shifted.
+
+    Reads the flag written by `dimension_controller.shift_distance_and_texts()`. Returns False for
+    invalid IDs and non-dimension elements, which is indistinguishable from a dimension whose flag
+    is cleared.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.shift_distance_and_texts([dim_id], True)
+        >>> print(dc.is_distance_and_texts_shifted(dim_id))
+
+    Returns:
+        True if the texts are marked as shifted; False otherwise, including if element_id is invalid
+        or not a dimension.
+    """
+
+def set_dimension_base_format(element_id_list: list[ElementId], format: dimension_base_format) -> None:
+    """Set whether dimension texts show single distances, running sums, or both.
+
+    Applies the format to every dimension in the list. IDs that are invalid or not dimension
+    elements are skipped; an empty list does nothing. `dimension_base_format.none` is rejected: no
+    element is changed and the call returns without raising an exception. The display is refreshed
+    once at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_dimension_base_format()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        format: One of `dimension_base_format.distance_only`, `sum_only`, `distance_and_sum` or
+            `sum_moved`. `dimension_base_format.none` is not a valid value to apply.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_dimension_base_format([dim_id], cadwork.dimension_base_format.distance_and_sum)
+        >>> print(dc.get_dimension_base_format(dim_id))
+    """
+
+def set_unit(element_id_list: list[ElementId], unit: dimension_unit) -> None:
+    """Set the unit in which dimension elements display their distances.
+
+    Applies the unit to every dimension in the list, e.g. feet and inches for imperial drawings. IDs
+    that are invalid or not dimension elements are skipped; an empty list does nothing.
+    `dimension_unit.invalid` is rejected: no element is changed and no exception is raised. The
+    display is refreshed once at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_unit()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        unit: One of `dimension_unit.millimeter`, `centimeter`, `meter`,
+            `meter_centimeter_millimeter`, `feet_inch_fraction`, `feet_inch_decimal`,
+            `inch_fraction`, `inch_decimal`, `decimal_feet` or `feet`. `dimension_unit.invalid` is
+            not a valid value to apply.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_unit([dim_id], cadwork.dimension_unit.feet_inch_fraction)
+        >>> print(dc.get_unit(dim_id))
+    """
+
+def get_unit(element_id: ElementId) -> dimension_unit:
+    """Get the unit in which a dimension element displays its distances.
+
+    Read-only counterpart of `dimension_controller.set_unit()`. Returns `dimension_unit.invalid` for
+    invalid IDs and non-dimension elements, and also for an internal unit that has no public
+    counterpart.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> unit = dc.get_unit(dim_id)
+        >>> if unit == cadwork.dimension_unit.invalid:
+        ...     print('not a dimension')
+
+    Returns:
+        A dimension_unit value, e.g. `dimension_unit.millimeter`; `dimension_unit.invalid` if
+        element_id is invalid or not a dimension.
+    """
+
+def set_end_symbol(element_id_list: list[ElementId], symbol: dimension_end_symbol) -> None:
+    """Set the symbol drawn at both ends of the dimension line.
+
+    Applies the symbol to every dimension in the list. IDs that are invalid or not dimension
+    elements are skipped; an empty list does nothing. `dimension_end_symbol.none` is valid and draws
+    no symbol, while `dimension_end_symbol.invalid` is rejected: no element is changed and no
+    exception is raised. The display is refreshed once at the end if automatic refresh is enabled.
+    Read the value back with `dimension_controller.get_end_symbol()` and change its size with
+    `dimension_controller.set_end_symbol_size()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        symbol: One of `dimension_end_symbol.none`, `arrow_open`, `arrow_hollow`, `arrow_filled`,
+            `slash` or `circle`. `dimension_end_symbol.invalid` is not a valid value to apply.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_end_symbol([dim_id], cadwork.dimension_end_symbol.slash)
+        >>> print(dc.get_end_symbol(dim_id))
+    """
+
+def get_end_symbol(element_id: ElementId) -> dimension_end_symbol:
+    """Get the symbol drawn at both ends of the dimension line.
+
+    Read-only counterpart of `dimension_controller.set_end_symbol()`. Returns
+    `dimension_end_symbol.none` for a dimension that draws no symbol, and
+    `dimension_end_symbol.invalid` for invalid IDs and non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> symbol = dc.get_end_symbol(dim_id)
+        >>> if symbol == cadwork.dimension_end_symbol.none:
+        ...     print('no end symbol')
+
+    Returns:
+        A dimension_end_symbol value; `dimension_end_symbol.invalid` if element_id is invalid or not
+        a dimension.
+    """
+
+def set_end_symbol_size(element_id_list: list[ElementId], size: float) -> None:
+    """Set the size of the end symbol of dimension elements.
+
+    Applies the size to every dimension in the list. IDs that are invalid or not dimension elements
+    are skipped; an empty list does nothing. A negative size or NaN is rejected: no element is
+    changed and no exception is raised. The display is refreshed once at the end if automatic
+    refresh is enabled. Choose the symbol with `dimension_controller.set_end_symbol()` and read the
+    size back with `dimension_controller.get_end_symbol_size()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        size: End-symbol size in mm. 0 is allowed; a negative value or NaN is rejected.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_end_symbol_size([dim_id], 50.)
+        >>> print(dc.get_end_symbol_size(dim_id))
+    """
+
+def get_end_symbol_size(element_id: ElementId) -> float:
+    """Get the size of the end symbol of a dimension element.
+
+    Read-only counterpart of `dimension_controller.set_end_symbol_size()`. Returns 0.0 for invalid
+    IDs and non-dimension elements, which is indistinguishable from a real size of 0.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> print(dc.get_end_symbol_size(dim_id))
+
+    Returns:
+        End-symbol size in mm; 0.0 if element_id is invalid or not a dimension.
+    """
+
+def set_text_font(element_id_list: list[ElementId], font: str) -> None:
+    """Set the font of the texts of dimension elements.
+
+    Applies the font family to every dimension in the list. IDs that are invalid or not dimension
+    elements are skipped; an empty list does nothing. An empty font name is rejected: no element is
+    changed and no exception is raised. The name is not checked against the installed fonts. The
+    display is refreshed once at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_text_font()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        font: Font family name, e.g. 'Arial'. Must not be empty.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_text_font([dim_id], 'Arial')
+        >>> print(dc.get_text_font(dim_id))
+    """
+
+def get_text_font(element_id: ElementId) -> str:
+    """Get the font family of the texts of a dimension element.
+
+    Read-only counterpart of `dimension_controller.set_text_font()`. Returns an empty string for
+    invalid IDs and non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> print(dc.get_text_font(dim_id))
+
+    Returns:
+        Font family name; empty string if element_id is invalid or not a dimension.
+    """
+
+def set_dimension_line_type(element_id_list: list[ElementId], type: dimension_line_type) -> None:
+    """Set whether the dimension line of dimension elements is drawn solid or dashed.
+
+    Applies the line type to every dimension in the list. IDs that are invalid or not dimension
+    elements are skipped; an empty list does nothing. The dimension line is always drawn, so
+    `dimension_line_type.none` and `dimension_line_type.invalid` are rejected: no element is changed
+    and no exception is raised. The display is refreshed once at the end if automatic refresh is
+    enabled. Read the value back with `dimension_controller.get_dimension_line_type()`; the anchor
+    and trace lines have their own setters.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        type: `dimension_line_type.solid` or `dimension_line_type.dashed`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_dimension_line_type([dim_id], cadwork.dimension_line_type.dashed)
+        >>> print(dc.get_dimension_line_type(dim_id))
+    """
+
+def get_dimension_line_type(element_id: ElementId) -> dimension_line_type:
+    """Get how the dimension line of a dimension element is drawn.
+
+    Read-only counterpart of `dimension_controller.set_dimension_line_type()`. A dimension line that
+    is not marked dashed reads back as solid. Returns `dimension_line_type.invalid` for invalid IDs
+    and non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> if dc.get_dimension_line_type(dim_id) == cadwork.dimension_line_type.dashed:
+        ...     print('dashed')
+
+    Returns:
+        `dimension_line_type.solid` or `dimension_line_type.dashed`; `dimension_line_type.invalid`
+        if element_id is invalid or not a dimension.
+    """
+
+def set_anchor_line_type(element_id_list: list[ElementId], type: dimension_line_type) -> None:
+    """Set whether the anchor lines of dimension elements are drawn solid, dashed or not at all.
+
+    Anchor lines are the extension lines between the measuring points and the dimension line. IDs
+    that are invalid or not dimension elements are skipped; an empty list does nothing.
+    `dimension_line_type.invalid` is rejected: no element is changed and no exception is raised. The
+    display is refreshed once at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_anchor_line_type()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        type: `dimension_line_type.none` hides the anchor lines; `solid` or `dashed` draws them.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_anchor_line_type([dim_id], cadwork.dimension_line_type.none)
+        >>> print(dc.get_anchor_line_type(dim_id))
+    """
+
+def get_anchor_line_type(element_id: ElementId) -> dimension_line_type:
+    """Get how the anchor lines of a dimension element are drawn.
+
+    Read-only counterpart of `dimension_controller.set_anchor_line_type()`. Returns
+    `dimension_line_type.invalid` for invalid IDs and non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> if dc.get_anchor_line_type(dim_id) == cadwork.dimension_line_type.none:
+        ...     print('anchor lines hidden')
+
+    Returns:
+        `dimension_line_type.none` (hidden), `solid` or `dashed`; `dimension_line_type.invalid` if
+        element_id is invalid or not a dimension.
+    """
+
+def set_trace_line_type(element_id_list: list[ElementId], type: dimension_line_type) -> None:
+    """Set whether the trace lines of dimension elements are drawn solid, dashed or not at all.
+
+    IDs that are invalid or not dimension elements are skipped; an empty list does nothing.
+    `dimension_line_type.invalid` is rejected: no element is changed and no exception is raised. The
+    display is refreshed once at the end if automatic refresh is enabled. Read the value back with
+    `dimension_controller.get_trace_line_type()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        type: `dimension_line_type.none` hides the trace lines; `solid` or `dashed` draws them.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_trace_line_type([dim_id], cadwork.dimension_line_type.solid)
+        >>> print(dc.get_trace_line_type(dim_id))
+    """
+
+def get_trace_line_type(element_id: ElementId) -> dimension_line_type:
+    """Get how the trace lines of a dimension element are drawn.
+
+    Read-only counterpart of `dimension_controller.set_trace_line_type()`. Returns
+    `dimension_line_type.invalid` for invalid IDs and non-dimension elements.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> print(dc.get_trace_line_type(dim_id))
+
+    Returns:
+        `dimension_line_type.none` (hidden), `solid` or `dashed`; `dimension_line_type.invalid` if
+        element_id is invalid or not a dimension.
+    """
+
+def set_anchor_distance_from_reference_point(element_id_list: list[ElementId], from_reference_point: bool) -> None:
+    """Set whether the anchors of dimension elements measure their distance from the reference
+    point.
+
+    The anchors are recomputed immediately, so the new reference takes effect at once. IDs that are
+    invalid or not dimension elements are skipped; an empty list does nothing. The display is
+    refreshed once at the end if automatic refresh is enabled. Read the state back with
+    `dimension_controller.is_anchor_distance_from_reference_point()`.
+
+    Parameters:
+        element_id_list: List of dimension element IDs, e.g. returned by
+            `dimension_controller.create_dimension()`.
+        from_reference_point: True to measure the anchor distance from the reference point, False
+            otherwise.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> dc.set_anchor_distance_from_reference_point([dim_id], True)
+        >>> print(dc.is_anchor_distance_from_reference_point(dim_id))
+    """
+
+def is_anchor_distance_from_reference_point(element_id: ElementId) -> bool:
+    """Check whether the anchors of a dimension element measure their distance from the reference
+    point.
+
+    Read-only counterpart of `dimension_controller.set_anchor_distance_from_reference_point()`.
+    Returns False for invalid IDs and non-dimension elements, which is indistinguishable from a
+    dimension that has the option off.
+
+    Parameters:
+        element_id: Element ID of a dimension, e.g. returned by
+            `dimension_controller.create_dimension()`.
+
+    Examples:
+        >>> import cadwork
+        >>> import dimension_controller as dc
+
+        >>> dim_id = dc.create_dimension(
+        ...     cadwork.point_3d(1., 0., 0.),
+        ...     cadwork.point_3d(0., 0., 1.),
+        ...     cadwork.point_3d(0., 0., 500.),
+        ...     [cadwork.point_3d(0., 0., 0.), cadwork.point_3d(2000., 0., 0.)],
+        ... )
+        >>> print(dc.is_anchor_distance_from_reference_point(dim_id))
+
+    Returns:
+        True if the anchor distance is measured from the reference point; False otherwise, including
+        if element_id is invalid or not a dimension.
     """

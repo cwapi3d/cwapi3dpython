@@ -6,6 +6,43 @@ Changes to the `cwapi3d` Python API, newest first. Each version is published to
 This page keeps the **last 10 releases**. Older notes are in the
 [git history](https://github.com/cwapi3d/cwapi3dpython/commits/main/docs/release_notes.md).
 
+<!-- release:33.419.1 -->
+## 33.419.1 — 2026-12-04
+
+`pip install cwapi3d==33.419.1`
+
+Plugins can now read and change how dimension elements look: unit, precision, text font, size and color, line color and thickness, line types, end symbols and anchor placement.
+
+### Added
+
+- Dimension appearance, read and write:
+  [`dimension_controller.get_unit`][dimension_controller.get_unit] and [`dimension_controller.set_unit`][dimension_controller.set_unit] for the unit distances are shown in,
+  [`dimension_controller.get_precision`][dimension_controller.get_precision] for the number of decimal places,
+  [`dimension_controller.get_text_font`][dimension_controller.get_text_font] and [`dimension_controller.set_text_font`][dimension_controller.set_text_font] for the text font,
+  [`dimension_controller.get_text_size`][dimension_controller.get_text_size] for the text size,
+  [`dimension_controller.get_text_color`][dimension_controller.get_text_color] and [`dimension_controller.get_line_color`][dimension_controller.get_line_color] for the colors as `rgb_color`, and
+  [`dimension_controller.get_line_thickness`][dimension_controller.get_line_thickness] for the line thickness.
+- Line types and end symbols:
+  [`dimension_controller.get_dimension_line_type`][dimension_controller.get_dimension_line_type] and [`dimension_controller.set_dimension_line_type`][dimension_controller.set_dimension_line_type] for the dimension line,
+  [`dimension_controller.get_anchor_line_type`][dimension_controller.get_anchor_line_type] and [`dimension_controller.set_anchor_line_type`][dimension_controller.set_anchor_line_type] for the anchor lines,
+  [`dimension_controller.get_trace_line_type`][dimension_controller.get_trace_line_type] and [`dimension_controller.set_trace_line_type`][dimension_controller.set_trace_line_type] for the trace lines,
+  [`dimension_controller.get_end_symbol`][dimension_controller.get_end_symbol] and [`dimension_controller.set_end_symbol`][dimension_controller.set_end_symbol] for the symbol at both line ends, and
+  [`dimension_controller.get_end_symbol_size`][dimension_controller.get_end_symbol_size] and [`dimension_controller.set_end_symbol_size`][dimension_controller.set_end_symbol_size] for its size.
+- Dimension layout:
+  [`dimension_controller.is_anchor_distance_from_reference_point`][dimension_controller.is_anchor_distance_from_reference_point] and [`dimension_controller.set_anchor_distance_from_reference_point`][dimension_controller.set_anchor_distance_from_reference_point] for the anchor distance,
+  [`dimension_controller.is_distance_and_texts_shifted`][dimension_controller.is_distance_and_texts_shifted] to check whether the distance and texts are marked as shifted, and
+  [`dimension_controller.set_dimension_base_format`][dimension_controller.set_dimension_base_format] to show single distances, running sums, or both.
+- [`cadwork.dimension_unit`][cadwork.dimension_unit]: new enum with `invalid`, `millimeter`, `centimeter`, `meter`, `meter_centimeter_millimeter`, `feet_inch_fraction`, `feet_inch_decimal`, `inch_fraction`, `inch_decimal`, `decimal_feet`, `feet`.
+- [`cadwork.dimension_line_type`][cadwork.dimension_line_type]: new enum with `invalid`, `none`, `solid`, `dashed`.
+- [`cadwork.dimension_end_symbol`][cadwork.dimension_end_symbol]: new enum with `invalid`, `none`, `arrow_open`, `arrow_hollow`, `arrow_filled`, `slash`, `circle`.
+- [`cadwork.hundegger_machine_type`][cadwork.hundegger_machine_type]: new member `speedcut_cambium`.
+
+### Documentation
+
+- `dimension_controller`: all functions now state their failure values and rejected inputs, and every function has an example.
+- [`dimension_controller.set_text_size`][dimension_controller.set_text_size]: documents that a size that is not greater than 0 is rejected and changes nothing.
+<!-- /release:33.419.1 -->
+
 <!-- release:33.407.2 -->
 ## 33.407.2 — 2026-11-18
 
@@ -151,22 +188,3 @@ Standard elements can now be looked up by name and their names resolved from a G
 - [`element_controller.get_standard_element_guid_from_name`][element_controller.get_standard_element_guid_from_name]: gets the GUID of a standard element from its name, matched in the current cadwork language.
 - [`element_controller.get_standard_element_name_from_guid`][element_controller.get_standard_element_name_from_guid]: gets the name of a standard element from its GUID, for every kind of standard element, steel profiles included.
 <!-- /release:33.392.0 -->
-
-<!-- release:33.384.0 -->
-## 33.384.0 — 2026-10-20
-
-[PR #423](https://github.com/cwapi3d/cwapi3dpython/pull/423) · `pip install cwapi3d==33.384.0`
-
-Spline volumes can now be created from surfaces, and shop drawing wall sections and export solid cuts can be read back as planes.
-
-### Added
-
-- [`element_controller.create_spline_from_surfaces`][element_controller.create_spline_from_surfaces]: creates a spline volume by skinning a series of surface elements, like the "Spline" command of the GUI.
-- [`element_controller.create_spline_from_surface_and_line`][element_controller.create_spline_from_surface_and_line]: creates a spline volume by sweeping a surface element along a line element.
-- [`shop_drawing_controller.get_wall_sections`][shop_drawing_controller.get_wall_sections]: gets the wall sections of a wall, floor or roof as planes.
-- [`shop_drawing_controller.get_export_solid_cuts`][shop_drawing_controller.get_export_solid_cuts]: gets the cuts of an export solid or container as planes.
-- [`cadwork.wall_section`][cadwork.wall_section]: new class with `get_type`, `get_point` and `get_normal`.
-- [`cadwork.export_solid_cut`][cadwork.export_solid_cut]: new class with `get_name`, `get_point`, `get_normal` and `get_up_vector`.
-- [`cadwork.spline_surface_order`][cadwork.spline_surface_order]: new enum with `linear` and `circular`.
-- [`cadwork.wall_section_type`][cadwork.wall_section_type]: new enum with `horizontal` and `vertical`.
-<!-- /release:33.384.0 -->

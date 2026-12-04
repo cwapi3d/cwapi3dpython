@@ -180,3 +180,15 @@
 ## background_type
 
 ::: cadwork.background_type
+
+## dimension_unit
+
+::: cadwork.dimension_unit
+
+## dimension_end_symbol
+
+::: cadwork.dimension_end_symbol
+
+## dimension_line_type
+
+::: cadwork.dimension_line_type

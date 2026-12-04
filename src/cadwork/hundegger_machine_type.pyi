@@ -38,5 +38,8 @@ class hundegger_machine_type(IntEnum):
     turbo_drive = 15
     """"""
 
+    speedcut_cambium = 16
+    """"""
+
     def __int__(self) -> int:
         return self.value
