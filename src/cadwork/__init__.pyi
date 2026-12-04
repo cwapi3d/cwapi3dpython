@@ -75,6 +75,9 @@ from .background_type import background_type as background_type
 from .bim_team_upload_result_code import bim_team_upload_result_code as bim_team_upload_result_code
 from .btl_version import btl_version as btl_version
 from .dimension_base_format import dimension_base_format as dimension_base_format
+from .dimension_end_symbol import dimension_end_symbol as dimension_end_symbol
+from .dimension_line_type import dimension_line_type as dimension_line_type
+from .dimension_unit import dimension_unit as dimension_unit
 from .display_attribute import display_attribute as display_attribute
 from .division_zone_direction import division_zone_direction as division_zone_direction
 from .dxf_export_version import dxf_export_version as dxf_export_version
@@ -174,6 +177,9 @@ __all__ = [
     'vertex_list',
     'window_geometry',
     # Enumerations
+    "dimension_end_symbol",
+    "dimension_line_type",
+    "dimension_unit",
     'background_type',
     'spline_surface_order',
     'wall_section_type',
